@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Atelier Gaming — Inscription</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d1a;
+      --bg2: #13132a;
+      --card: #1a1a35;
+      --accent: #e94560;
+      --accent2: #0f3460;
+      --gold: #f5a623;
+      --text: #e8e8f0;
+      --muted: #7070a0;
+      --radius: 16px;
+      --shadow: 0 8px 40px rgba(233,69,96,0.15);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Fond animé ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 20%, rgba(15,52,96,0.4) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(233,69,96,0.15) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Mise en page ── */
+    .container {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      gap: 28px;
+    }
+
+    /* ── Logo / header ── */
+    .header {
+      text-align: center;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .logo-badge svg { width: 16px; height: 16px; fill: white; }
+
+    h1 {
+      font-size: clamp(28px, 8vw, 42px);
+      font-weight: 900;
+      background: linear-gradient(135deg, #fff 30%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 300px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* ── Carte de connexion ── */
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(233,69,96,0.2);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    /* ── Champ pseudo ── */
+    .input-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--bg2);
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 600;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+
+    .input-field::placeholder { color: var(--muted); font-weight: 400; }
+    .input-field:focus { border-color: var(--accent); }
+
+    .input-counter {
+      position: absolute;
+      right: 12px;
+      bottom: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .input-error {
+      font-size: 13px;
+      color: var(--accent);
+      margin-top: 6px;
+      display: none;
+    }
+
+    /* ── Bouton ── */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--accent), #c0392b);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn svg { width: 20px; height: 20px; fill: white; }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Info pills ── */
+    .info-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .info-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 50px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .info-pill svg { width: 14px; height: 14px; fill: var(--accent); flex-shrink: 0; }
+
+    /* ── Message d'erreur global ── */
+    .error-banner {
+      background: rgba(233,69,96,0.15);
+      border: 1px solid rgba(233,69,96,0.4);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: #ff8096;
+      display: none;
+      margin-top: 12px;
+    }
+
+    /* ── Déjà inscrit ── */
+    .already-banner {
+      background: rgba(15,52,96,0.5);
+      border: 1px solid rgba(15,100,200,0.4);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: #80b8ff;
+      display: none;
+      margin-top: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-badge">
+      <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5S14.67 12 15.5 12s1.5.67 1.5 1.5S16.33 15 15.5 15zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 9 18.5 9s1.5.67 1.5 1.5S19.33 12 18.5 12z"/></svg>
+      Test Grandeur Nature
+    </div>
+    <h1>Atelier<br>Gaming</h1>
+    <p class="subtitle">Scannez, inscrivez-vous et découvrez le produit qui vous est assigné !</p>
+  </div>
+
+  <!-- Carte inscription -->
+  <div class="card">
+    <div class="card-title">🎮 Choisissez votre pseudo</div>
+    <div class="card-desc">Votre pseudo de joueur sera associé à votre fiche produit.</div>
+
+    <form id="form" onsubmit="inscrire(event)">
+      <div class="input-wrap">
+        <label class="input-label" for="pseudo">Pseudo Gaming</label>
+        <input
+          id="pseudo"
+          class="input-field"
+          type="text"
+          placeholder="ex: DarkBlade99"
+          maxlength="30"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          oninput="onPseudoInput()"
+          required
+        >
+        <span class="input-counter" id="counter">0/30</span>
+        <div class="input-error" id="pseudo-error">Pseudo trop court (minimum 2 caractères)</div>
+      </div>
+
+      <button class="btn" id="btn-submit" type="submit">
+        <svg id="btn-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+        <span class="spinner" id="spinner"></span>
+        <span id="btn-text">Recevoir ma fiche produit</span>
+      </button>
+
+      <div class="error-banner" id="error-banner">
+        ⚠️ <span id="error-msg">Une erreur est survenue. Réessayez.</span>
+      </div>
+
+      <div class="already-banner" id="already-banner">
+        🔁 Pseudo déjà utilisé — vous allez retrouver votre fiche…
+      </div>
+    </form>
+  </div>
+
+  <!-- Pills d'info -->
+  <div class="info-row">
+    <div class="info-pill">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4l5 2.18V11c0 3.5-2.33 6.79-5 7.93-2.67-1.14-5-4.43-5-7.93V7.18L12 5z"/></svg>
+      Aucune donnée personnelle collectée
+    </div>
+    <div class="info-pill">
+      <svg viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+      Attribution aléatoire équilibrée
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Configuration ──────────────────────────────────────────
+  // 🔧 Remplacez par l'URL de votre déploiement Google Apps Script
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJQh8ayTQ-kA0ampdT6nRXHGt7AMZJlicQ3SSTLVYBESswr1p9j7MH8XFjKThO-wlX6g/exec";
+
+  // URL de la page fiche produit (relative ou absolue)
+  const FICHE_URL = "fiche.html";
+
+  // ── Init ───────────────────────────────────────────────────
+  window.addEventListener("DOMContentLoaded", () => {
+    // Si déjà inscrit dans cette session, proposer de retourner à la fiche
+    const saved = getSavedParticipant();
+    if (saved && saved.participantId) {
+      const banner = document.getElementById("already-banner");
+      banner.style.display = "block";
+      banner.textContent = `🎮 Déjà inscrit en tant que "${saved.pseudo}" — redirection vers votre fiche…`;
+      setTimeout(() => {
+        window.location.href = `${FICHE_URL}?pid=${saved.participantId}`;
+      }, 2000);
+    }
+  });
+
+  // ── Gestion du champ pseudo ────────────────────────────────
+  function onPseudoInput() {
+    const val = document.getElementById("pseudo").value;
+    document.getElementById("counter").textContent = `${val.length}/30`;
+    document.getElementById("pseudo-error").style.display = "none";
+    document.getElementById("error-banner").style.display = "none";
+  }
+
+  // ── Inscription ────────────────────────────────────────────
+  async function inscrire(event) {
+    event.preventDefault();
+
+    const pseudo = document.getElementById("pseudo").value.trim();
+
+    // Validation
+    if (pseudo.length < 2) {
+      document.getElementById("pseudo-error").style.display = "block";
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "inscrire", pseudo: pseudo })
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        afficherErreur(result.error || "Erreur inconnue");
+        return;
+      }
+
+      const { participantId, produitId, existant } = result.data;
+
+      // Sauvegarder localement
+      sauvegarderParticipant({ participantId, produitId, pseudo });
+
+      if (existant) {
+        document.getElementById("already-banner").style.display = "block";
+      }
+
+      // Rediriger vers la fiche
+      setTimeout(() => {
+        window.location.href = `${FICHE_URL}?pid=${participantId}`;
+      }, existant ? 1000 : 300);
+
+    } catch (err) {
+      afficherErreur("Impossible de contacter le serveur. Vérifiez votre connexion.");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ── UI helpers ─────────────────────────────────────────────
+  function setLoading(active) {
+    const btn = document.getElementById("btn-submit");
+    const icon = document.getElementById("btn-icon");
+    const spinner = document.getElementById("spinner");
+    const text = document.getElementById("btn-text");
+
+    btn.disabled = active;
+    icon.style.display = active ? "none" : "block";
+    spinner.style.display = active ? "block" : "none";
+    text.textContent = active ? "Assignation en cours…" : "Recevoir ma fiche produit";
+  }
+
+  function afficherErreur(msg) {
+    const banner = document.getElementById("error-banner");
+    document.getElementById("error-msg").textContent = msg;
+    banner.style.display = "block";
+  }
+
+  // ── Persistance localStorage ───────────────────────────────
+  function sauvegarderParticipant(data) {
+    try {
+      localStorage.setItem("ag_participant", JSON.stringify(data));
+    } catch(e) {}
+  }
+
+  function getSavedParticipant() {
+    try {
+      const raw = localStorage.getItem("ag_participant");
+      return raw ? JSON.parse(raw) : null;
+    } catch(e) { return null; }
+  }
+</script>
+
+</body>
+</html>

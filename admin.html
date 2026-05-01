@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atelier Gaming — Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a14;
+      --bg2: #111120;
+      --card: #17172e;
+      --accent: #e94560;
+      --accent2: #0f3460;
+      --gold: #f5a623;
+      --green: #2ecc71;
+      --text: #e8e8f0;
+      --muted: #6060a0;
+      --border: rgba(255,255,255,0.08);
+      --radius: 12px;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+    }
+
+    /* ── Login screen ── */
+    #screen-login {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      background: var(--card);
+      border: 1px solid rgba(233,69,96,0.25);
+      border-radius: 20px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    .login-icon { font-size: 48px; margin-bottom: 16px; }
+    .login-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .login-sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+    .login-input {
+      width: 100%;
+      background: var(--bg2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 16px;
+      padding: 13px 14px;
+      outline: none;
+      text-align: center;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    .login-input:focus { border-color: var(--accent); }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent), #c0392b);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-login:disabled { opacity: 0.6; }
+
+    .login-error {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--accent);
+      display: none;
+    }
+
+    /* ── Main layout ── */
+    #screen-main { display: none; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .live-dot {
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-refresh {
+      background: rgba(255,255,255,0.07);
+      color: var(--text);
+    }
+    .btn-refresh:hover { background: rgba(255,255,255,0.12); }
+
+    .btn-export {
+      background: linear-gradient(135deg, var(--accent2), #0a2040);
+      color: white;
+    }
+
+    .content {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ── KPI cards ── */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .kpi-red { color: var(--accent); }
+    .kpi-gold { color: var(--gold); }
+    .kpi-green { color: var(--green); }
+
+    /* ── Progress bar ── */
+    .coverage-bar-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .coverage-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .coverage-title { font-size: 15px; font-weight: 700; }
+    .coverage-pct { font-size: 22px; font-weight: 900; color: var(--gold); }
+
+    .progress-track {
+      background: rgba(255,255,255,0.06);
+      border-radius: 99px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      transition: width 0.6s ease;
+    }
+
+    .coverage-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .coverage-chip {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chip-tested { background: rgba(46,204,113,0.12); color: var(--green); border: 1px solid rgba(46,204,113,0.3); }
+    .chip-untested { background: rgba(233,69,96,0.1); color: #ff8096; border: 1px solid rgba(233,69,96,0.25); }
+
+    /* ── Heatmap produits ── */
+    .heatmap-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 6px;
+    }
+
+    .hm-cell {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: default;
+      position: relative;
+    }
+
+    .hm-cell[title]:hover::after {
+      content: attr(title);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #000;
+      color: #fff;
+      font-size: 11px;
+      white-space: nowrap;
+      padding: 4px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* ── Tableau participants ── */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-input {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 13px;
+      width: 220px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .table-scroll { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      background: rgba(255,255,255,0.04);
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+
+    td { font-size: 13px; }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+    .badge-pseudo {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .badge-prod {
+      display: inline-block;
+      background: rgba(15,52,96,0.6);
+      border: 1px solid rgba(15,100,200,0.3);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #80b8ff;
+    }
+
+    .badge-cat {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge-time {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-state .msg { font-size: 15px; }
+
+    /* ── Loading ── */
+    #screen-loading {
+      min-height: 100vh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .loader-ring {
+      width: 48px; height: 48px;
+      border: 3px solid rgba(233,69,96,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .last-refresh {
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Écran de connexion admin -->
+<div id="screen-login">
+  <div class="login-card">
+    <div class="login-icon">🔐</div>
+    <div class="login-title">Accès Organisateur</div>
+    <div class="login-sub">Entrez la clé admin pour accéder au tableau de bord</div>
+    <input
+      id="admin-key-input"
+      class="login-input"
+      type="password"
+      placeholder="••••••••••••"
+      onkeydown="if(event.key==='Enter') login()"
+    >
+    <button class="btn-login" id="btn-login" onclick="login()">Accéder au dashboard</button>
+    <div class="login-error" id="login-error">Clé incorrecte — accès refusé.</div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div id="screen-loading">
+  <div class="loader-ring"></div>
+  <div style="color:var(--muted)">Chargement des données…</div>
+</div>
+
+<!-- Dashboard principal -->
+<div id="screen-main">
+
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="live-dot"></div>
+      Atelier Gaming — Dashboard
+    </div>
+    <div class="topbar-actions">
+      <span class="last-refresh" id="last-refresh"></span>
+      <button class="btn-sm btn-refresh" onclick="chargerDonnees()">🔄 Actualiser</button>
+      <button class="btn-sm btn-export" onclick="exporterCSV()">📥 Export CSV</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- KPIs -->
+    <div class="kpi-row" id="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Participants</div>
+        <div class="kpi-value kpi-gold" id="kpi-total">—</div>
+        <div class="kpi-sub">inscrits au total</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Produits testés</div>
+        <div class="kpi-value kpi-green" id="kpi-tested">—</div>
+        <div class="kpi-sub" id="kpi-tested-sub">sur — produits</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Non testés</div>
+        <div class="kpi-value kpi-red" id="kpi-untested">—</div>
+        <div class="kpi-sub">scénarios manquants</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Couverture</div>
+        <div class="kpi-value kpi-gold" id="kpi-coverage">—</div>
+        <div class="kpi-sub">des scénarios couverts</div>
+      </div>
+    </div>
+
+    <!-- Barre de couverture -->
+    <div class="coverage-bar-wrap">
+      <div class="coverage-bar-header">
+        <div class="coverage-title">Couverture des scénarios</div>
+        <div class="coverage-pct" id="cov-pct">0%</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="cov-bar" style="width:0%"></div>
+      </div>
+      <div class="coverage-chips" id="coverage-chips"></div>
+    </div>
+
+    <!-- Heatmap -->
+    <div class="heatmap-wrap">
+      <div class="section-title">Répartition par produit — nombre de tests</div>
+      <div class="heatmap-grid" id="heatmap-grid"></div>
+      <div style="margin-top:14px; display:flex; gap:16px; font-size:12px; color:var(--muted)">
+        <span>⬛ 0 test</span>
+        <span style="color:#1a4a8a">🟦 1 test</span>
+        <span style="color:#2e7de5">🔵 2 tests</span>
+        <span style="color:#4cae4f">🟩 3+ tests</span>
+      </div>
+    </div>
+
+    <!-- Tableau participants -->
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="section-title" style="margin:0">Liste des participants</div>
+        <input
+          class="search-input"
+          type="search"
+          placeholder="🔍 Rechercher…"
+          oninput="filtrerTable(this.value)"
+        >
+      </div>
+      <div class="table-scroll">
+        <table id="participants-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Pseudo</th>
+              <th>Produit assigné</th>
+              <th>Catégorie</th>
+              <th>Inscrit le</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <tr><td colspan="5"><div class="empty-state"><div class="icon">🎮</div><div class="msg">Aucun participant encore inscrit</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="produits.js"></script>
+<script>
+  // 🔧 URL Google Apps Script
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJQh8ayTQ-kA0ampdT6nRXHGt7AMZJlicQ3SSTLVYBESswr1p9j7MH8XFjKThO-wlX6g/exec";
+
+  let adminKey = "";
+  let allParticipants = [];
+
+  // ── Connexion ──────────────────────────────────────────────
+  async function login() {
+    const key = document.getElementById("admin-key-input").value.trim();
+    if (!key) return;
+
+    adminKey = key;
+
+    document.getElementById("btn-login").disabled = true;
+    document.getElementById("btn-login").textContent = "Vérification…";
+
+    const ok = await chargerDonnees(true);
+
+    if (!ok) {
+      document.getElementById("login-error").style.display = "block";
+      document.getElementById("btn-login").disabled = false;
+      document.getElementById("btn-login").textContent = "Accéder au dashboard";
+    }
+  }
+
+  // ── Chargement des données ─────────────────────────────────
+  async function chargerDonnees(fromLogin = false) {
+    if (!fromLogin) {
+      document.getElementById("screen-loading").style.display = "flex";
+      document.getElementById("screen-main").style.display = "none";
+    }
+
+    try {
+      const res = await fetch(`${APPS_SCRIPT_URL}?action=admin&key=${encodeURIComponent(adminKey)}`);
+      const result = await res.json();
+
+      if (!result.success) {
+        return false;
+      }
+
+      const data = result.data;
+      allParticipants = data.participants || [];
+
+      // Afficher le dashboard
+      document.getElementById("screen-login").style.display = "none";
+      document.getElementById("screen-loading").style.display = "none";
+      document.getElementById("screen-main").style.display = "block";
+
+      mettreAJourKPIs(data);
+      mettreAJourHeatmap(data.couvertureProduits);
+      mettreAJourTableau(allParticipants);
+      mettreAJourCouverture(data);
+
+      document.getElementById("last-refresh").textContent =
+        "Dernière MAJ : " + new Date().toLocaleTimeString("fr-FR");
+
+      return true;
+
+    } catch (err) {
+      console.error(err);
+      return false;
+    }
+  }
+
+  // ── KPIs ───────────────────────────────────────────────────
+  function mettreAJourKPIs(data) {
+    const total = data.totalParticipants;
+    const tested = PRODUITS.length - (data.produitsNonTestes || []).length;
+    const untested = (data.produitsNonTestes || []).length;
+    const coverage = data.tauxCouverture;
+
+    document.getElementById("kpi-total").textContent = total;
+    document.getElementById("kpi-tested").textContent = tested;
+    document.getElementById("kpi-tested-sub").textContent = `sur ${PRODUITS.length} produits`;
+    document.getElementById("kpi-untested").textContent = untested;
+    document.getElementById("kpi-coverage").textContent = coverage + "%";
+  }
+
+  // ── Couverture ─────────────────────────────────────────────
+  function mettreAJourCouverture(data) {
+    const pct = data.tauxCouverture || 0;
+    document.getElementById("cov-pct").textContent = pct + "%";
+    document.getElementById("cov-bar").style.width = pct + "%";
+
+    const chips = document.getElementById("coverage-chips");
+    chips.innerHTML = PRODUITS.map(p => {
+      const count = (data.couvertureProduits || {})[p.id] || 0;
+      const cls = count > 0 ? "chip-tested" : "chip-untested";
+      return `<span class="coverage-chip ${cls}" title="${p.nom}">#${String(p.id).padStart(2,"0")} ${count > 0 ? "✓" : "✗"}</span>`;
+    }).join("");
+  }
+
+  // ── Heatmap ────────────────────────────────────────────────
+  function mettreAJourHeatmap(couverture) {
+    const grid = document.getElementById("heatmap-grid");
+    grid.innerHTML = PRODUITS.map(p => {
+      const count = (couverture || {})[p.id] || 0;
+      const color = count === 0 ? "#1a1a30"
+        : count === 1 ? "#0f3460"
+        : count === 2 ? "#1a6ebd"
+        : "#2ecc71";
+      const textColor = count === 0 ? "#5050a0" : "#fff";
+      return `<div class="hm-cell" style="background:${color};color:${textColor}" title="${p.nom} — ${count} test(s)">${String(p.id).padStart(2,"0")}</div>`;
+    }).join("");
+  }
+
+  // ── Tableau ────────────────────────────────────────────────
+  function mettreAJourTableau(participants) {
+    const tbody = document.getElementById("table-body");
+
+    if (participants.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="icon">🎮</div><div class="msg">Aucun participant encore inscrit</div></div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = participants.map((p, i) => {
+      const produit = PRODUITS.find(pr => pr.id === parseInt(p.produitId));
+      const nomProduit = produit ? produit.nom : `Produit #${p.produitId}`;
+      const catProduit = produit ? produit.categorie : "—";
+      const date = p.inscritLe ? new Date(p.inscritLe).toLocaleString("fr-FR", { timeStyle: "short", dateStyle: "short" }) : "—";
+
+      return `
+        <tr>
+          <td style="color:var(--muted)">${i + 1}</td>
+          <td><span class="badge-pseudo">🎮 ${escHtml(p.pseudo)}</span></td>
+          <td>
+            <div class="badge-prod">#${String(p.produitId).padStart(2,"0")} ${escHtml(nomProduit)}</div>
+          </td>
+          <td><div class="badge-cat">${escHtml(catProduit)}</div></td>
+          <td class="badge-time">${date}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // ── Filtre tableau ─────────────────────────────────────────
+  function filtrerTable(q) {
+    const lq = q.toLowerCase();
+    const filtered = allParticipants.filter(p => {
+      const produit = PRODUITS.find(pr => pr.id === parseInt(p.produitId));
+      return (
+        p.pseudo.toLowerCase().includes(lq) ||
+        String(p.produitId).includes(lq) ||
+        (produit && produit.nom.toLowerCase().includes(lq)) ||
+        (produit && produit.categorie.toLowerCase().includes(lq))
+      );
+    });
+    mettreAJourTableau(filtered);
+  }
+
+  // ── Export CSV ─────────────────────────────────────────────
+  function exporterCSV() {
+    if (!allParticipants.length) return;
+
+    const header = ["Rang", "Pseudo", "ID Produit", "Nom Produit", "Catégorie", "Inscrit le"];
+    const rows = allParticipants.map((p, i) => {
+      const produit = PRODUITS.find(pr => pr.id === parseInt(p.produitId));
+      return [
+        i + 1,
+        p.pseudo,
+        p.produitId,
+        produit ? produit.nom : "",
+        produit ? produit.categorie : "",
+        p.inscritLe ? new Date(p.inscritLe).toLocaleString("fr-FR") : ""
+      ];
+    });
+
+    const csv = [header, ...rows]
+      .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+
+    const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `atelier-gaming-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ── HTML escape ────────────────────────────────────────────
+  function escHtml(str) {
+    const d = document.createElement("div");
+    d.textContent = String(str || "");
+    return d.innerHTML;
+  }
+</script>
+</body>
+</html>
