@@ -17,7 +17,7 @@ const CONFIG = {
   SHEET_ID: "1Q7j1sL5bQXfQ-w5d4noxKWXIPIoROjcn_KobVibj_5w",
 
   // Clé secrète pour accéder au tableau de bord admin (changez-la !)
-  ADMIN_KEY: "atelier-gaming-admin-2024",
+  ADMIN_KEY: "Dje206",
 
   // Nombre total de produits (doit correspondre à PRODUITS.length dans produits.js)
   TOTAL_PRODUITS: 46,
